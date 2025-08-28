@@ -13,27 +13,12 @@ export const useDebounceSync = <F extends (...args: any[]) => void>(
   const debouncedFunction = useMemo(
     () =>
       (...args: Parameters<F>) => {
-        // Clear the previous timer if it exists
-        if (timerRef.current) {
-          clearTimeout(timerRef.current);
-        }
-
-        // Set a new timer
-        timerRef.current = setTimeout(() => {
-          func(...args);
-        }, delay);
+        // TODO: Implement debounce functionality
+        // Currently this executes immediately without any delay
+        func(...args);
       },
     [func, delay],
   );
-
-  // Cleanup the timeout on component unmount
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
 
   return debouncedFunction;
 };

@@ -19,7 +19,7 @@ export const handlers = [
     const url = new URL(request.url);
 
     // Get param values
-    let currentPage = parseInt(url.searchParams.get("currentPage") ?? "");
+    let currentPage = parseInt(url.searchParams.get("page") ?? "");
     if (isNaN(currentPage)) {
       currentPage = 1;
     }

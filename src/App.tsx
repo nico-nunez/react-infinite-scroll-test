@@ -17,24 +17,19 @@ function App() {
   const [currentPage, setCurrentPage] = useState(1);
 
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const loadingDivRef = useCallback(
-    (node: HTMLDivElement | null) => {
-      if (isLoading || !node) return;
+  const loadingDivRef = (node: HTMLDivElement | null) => {
+    if (!node) return;
 
-      if (observerRef.current) {
-        observerRef.current.disconnect();
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+    }
+    observerRef.current = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        setCurrentPage(currentPage + 1);
       }
-      observerRef.current = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && isMoreItems) {
-          setCurrentPage((prev) => prev + 1);
-        }
-      });
-      if (node) {
-        observerRef.current.observe(node);
-      }
-    },
-    [isLoading, isMoreItems],
-  );
+    });
+    observerRef.current.observe(node);
+  };
 
   const onChangeQuery = useDebounceSync(
     (evt: React.ChangeEvent<HTMLInputElement>) => {
@@ -45,15 +40,11 @@ function App() {
     },
   );
 
-  const renderedData = useMemo(
-    () =>
-      albums.map((item) => (
-        <div key={item.id}>
-          <AlbumCard {...item} />
-        </div>
-      )),
-    [albums],
-  );
+  const renderedData = albums.map((item, index) => (
+    <div key={index}>
+      <AlbumCard {...item} />
+    </div>
+  ));
 
   useEffect(() => {
     setIsLoading(true);
@@ -69,8 +60,8 @@ function App() {
         console.log(data);
         setAlbums((prev) => [...prev, ...data.items]);
         setIsMoreItems(data.currentPage * data.itemsPerPage < data.totalItems);
-      })
-      .finally(() => setIsLoading(false));
+        setIsLoading(false);
+      });
   }, [query, currentPage]);
 
   // JSX
