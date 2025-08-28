@@ -8,6 +8,8 @@ import { useDebounceSync } from "@/hooks/useDebounce";
 import type { AlbumData } from "@/types";
 import { API_ROUTES } from "./constants";
 
+const ABORT_REASON = "prevent race condition";
+
 function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isMoreItems, setIsMoreItems] = useState(false);
@@ -15,6 +17,10 @@ function App() {
 
   const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const controllerRef = useRef<AbortController>(null);
 
   const observerRef = useRef<IntersectionObserver | null>(null);
   const loadingDivRef = useCallback(
@@ -40,22 +46,34 @@ function App() {
     (evt: React.ChangeEvent<HTMLInputElement>) => {
       const { value } = evt.target;
       setQuery(value);
-      setAlbums([]);
-      setCurrentPage(1);
+
+      if (value !== query) {
+        setAlbums([]);
+        setCurrentPage(1);
+      }
     },
   );
 
   const renderedData = useMemo(
     () =>
-      albums.map((item, index) => (
-        <div key={`${item.id}-${index}`}>
-          <AlbumCard {...item} />
-        </div>
-      )),
-    [albums],
+      albums.map((item, index) => {
+        if (index + 1 === albums.length) {
+          return (
+            <AlbumCard
+              key={`${item.id}-${index}`}
+              ref={loadingDivRef}
+              {...item}
+            />
+          );
+        }
+
+        return <AlbumCard key={`${item.id}-${index}`} {...item} />;
+      }),
+    [albums, loadingDivRef],
   );
 
   useEffect(() => {
+    setErrorMsg(null);
     setIsLoading(true);
     const params = new URLSearchParams({
       query,
@@ -63,14 +81,34 @@ function App() {
       itemsPerPage: "20",
     });
 
-    fetch(API_ROUTES.GET_CATALOG_ITEMS + `?${params}`)
+    if (controllerRef.current) {
+      controllerRef.current.abort(ABORT_REASON);
+    }
+    const controller = new AbortController();
+    controllerRef.current = controller;
+
+    fetch(API_ROUTES.GET_CATALOG_ITEMS + `?${params}`, {
+      signal: controller.signal,
+    })
       .then((res) => res.json())
       .then((data) => {
-        console.log(data);
         setAlbums((prev) => [...prev, ...data.items]);
         setIsMoreItems(data.currentPage * data.itemsPerPage < data.totalItems);
       })
-      .finally(() => setIsLoading(false));
+      .catch((err) => {
+        if (err === ABORT_REASON) return;
+
+        let msg = "An unknown error occurred :(";
+        if (err instanceof Error) {
+          msg = err.message || msg;
+        }
+        setErrorMsg(msg);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+
+    return () => { };
   }, [query, currentPage]);
 
   // JSX
@@ -84,6 +122,7 @@ function App() {
           value={query}
         />
       </div>
+      {errorMsg ? <p className="text-red-400 pb-8">{errorMsg}</p> : null}
       <div className="grid sm:grid-cols-1 md:grid-cols-2 grid-flow-row lg:grid-cols-3 gap-8 ">
         {!renderedData?.length && !isLoading ? (
           <p className="col-span-3 text-center">No matches found.</p>
@@ -91,7 +130,7 @@ function App() {
           renderedData
         )}
       </div>
-      <div className="py-10" ref={loadingDivRef}>
+      <div className="py-10">
         {isLoading ? <p className="italic text-lg">Loading...</p> : null}
       </div>
     </div>

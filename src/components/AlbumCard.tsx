@@ -1,8 +1,15 @@
 import type { AlbumData } from "@/types";
 
-function AlbumCard({ album, artist, released, genre }: AlbumData) {
+interface AlbumCardProps extends AlbumData {
+  ref?: React.Ref<HTMLDivElement>;
+}
+
+function AlbumCard({ album, artist, released, genre, ref }: AlbumCardProps) {
   return (
-    <div className="p-6 rounded-xl inset-ring-2 inset-ring-white/10 border-neutral-500 w-80 bg-white/10">
+    <div
+      ref={ref}
+      className="p-6 rounded-xl inset-ring-2 inset-ring-white/10 border-neutral-500 w-80 bg-white/10"
+    >
       <p className="whitespace-nowrap truncate" title={artist}>
         <span className="font-bold me-1">Artist:</span> {artist}
       </p>
