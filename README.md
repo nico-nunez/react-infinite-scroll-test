@@ -26,6 +26,7 @@ npm run dev
 1. **Error Boundaries**: Add error boundary for graceful failure handling
 2. **Request Cancellation**: Implement proper cleanup for race conditions using AbortController
 3. **TypeScript**: Improve type safety and add missing types
+4. **React Key Warnings**: Check browser console - you might find React warnings about duplicate keys. Solve this without using array indices.
 
 ## What We're Looking For
 - **Complex Problem Solving**: Can you identify subtle bugs and race conditions?
@@ -42,7 +43,7 @@ npm run dev
 ## Tips
 - **Test rapidly**: Type quickly in the search box to trigger race conditions
 - **Check Network tab**: Observe request/response timing in DevTools
-- **Watch console**: Look for warnings about dependencies and state updates
+- **Watch console**: Look for warnings about dependencies, state updates, and React keys
 - **Scroll behavior**: Test infinite scroll at different scroll speeds
 
 ## Expected Behavior
@@ -51,5 +52,6 @@ When working correctly:
 - No race conditions in search results
 - Smooth infinite scrolling with proper loading states
 - No unnecessary re-renders or memory leaks
+- Clean console with no React warnings
 
 Good luck! 🚀
