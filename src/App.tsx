@@ -47,8 +47,8 @@ function App() {
 
   const renderedData = useMemo(
     () =>
-      albums.map((item) => (
-        <div key={item.id}>
+      albums.map((item, index) => (
+        <div key={`${item.id}-${index}`}>
           <AlbumCard {...item} />
         </div>
       )),
