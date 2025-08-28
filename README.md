@@ -92,6 +92,7 @@ This repository contains **3 specialized branches**, each targeting different ex
 
 ### **For Hiring Teams**
 
+#### **Option 1: Direct Git Usage**
 1. **Clone the repository**
 ```bash
 git clone [your-repo-url]
@@ -121,6 +122,13 @@ git checkout senior-test
    - Compare against working solution on `main` branch
    - Assess code quality, problem-solving approach
    - Conduct technical discussion based on their implementation
+
+#### **Option 2: HackerRank Setup**
+1. **HackerRank for Work** → Create new test → "Custom Question" → "Frontend"
+2. **Environment**: Choose "React" template
+3. **Upload**: ZIP file of desired branch OR connect GitHub repo + specify branch
+4. **Configure**: Set time limit, add README as question description, use "Manual Review"
+5. **Repeat**: Create separate tests for each skill level (junior/mid/senior branches)
 
 ### **For Developers Taking The Test**
 
