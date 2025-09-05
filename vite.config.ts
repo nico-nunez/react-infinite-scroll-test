@@ -9,7 +9,14 @@ import path from "node:path";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
-    port: 5000,
+    host: "0.0.0.0",
+    port: 3000,
+    allowedHosts: [".internal"],
+  },
+  preview: {
+    host: "0.0.0.0",
+    port: 3000,
+    allowedHosts: [".internal"],
   },
   resolve: {
     alias: {
